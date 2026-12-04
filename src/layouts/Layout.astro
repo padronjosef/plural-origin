@@ -1,0 +1,126 @@
+---
+import type { Lang, Catalog } from '../data/catalogs';
+import { copy } from '../data/copy';
+import SiteContent from '../components/SiteContent.astro';
+import sans from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import '../styles/site.css';
+
+interface Props { catalog?: Catalog; }
+const { catalog } = Astro.props;
+const metadata = (lang: Lang) => ({
+  title: catalog ? catalog.title[lang] + ' · ' + copy[lang].detailTitle + ' | Plural Origin' : copy[lang].mainTitle,
+  description: catalog ? catalog.intro[lang] : copy[lang].description
+});
+const english = metadata('en');
+const spanish = metadata('es');
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F8F5EF" />
+    <title>{english.title}</title>
+    <meta name="description" content={english.description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={english.title} />
+    <meta property="og:description" content={english.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Plural Origin" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content={new URL('/marca/plural-origin-social.jpg', Astro.site)} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Plural Origin™" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/marca/simbolo.svg?v=3" type="image/svg+xml" />
+    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin="anonymous" />
+  </head>
+  <body id="top">
+    <div class="site-page" lang="en" data-title={english.title} data-description={english.description}>
+      <SiteContent lang="en" {catalog} />
+    </div>
+    <template id="translation">
+      <div class="site-page" lang="es" data-title={spanish.title} data-description={spanish.description}>
+        <SiteContent lang="es" {catalog} />
+      </div>
+    </template>
+    <script>
+      const translation = document.querySelector<HTMLTemplateElement>('#translation')!;
+      function preferredLanguage() {
+        try {
+          const saved = localStorage.getItem('lang') || sessionStorage.getItem('entry-lang');
+          if (saved === 'en' || saved === 'es') return saved;
+        } catch {}
+        return navigator.languages.map(tag => tag.split('-')[0].toLowerCase())
+          .find(code => code === 'en' || code === 'es') || 'en';
+      }
+
+      function setLanguage(language: string) {
+        let page = document.querySelector<HTMLElement>('.site-page')!;
+        if (page.lang !== language) {
+          const section = document.getElementById(location.hash.slice(1));
+          const before = section?.getBoundingClientRect();
+          const alternate = translation.content.firstElementChild as HTMLElement;
+          page.replaceWith(alternate);
+          translation.content.append(page);
+          page = alternate;
+          document.documentElement.lang = page.lang;
+          document.title = page.dataset.title!;
+          document.querySelector<HTMLMetaElement>('meta[property="og:title"]')!.content = document.title;
+          document.querySelector<HTMLMetaElement>('meta[property="og:locale"]')!.content = page.lang + '_US';
+          for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="description"], meta[property="og:description"]')) {
+            meta.content = page.dataset.description!;
+          }
+          if (section && before && before.bottom > 0 && before.top < innerHeight) {
+            const translated = document.getElementById(section.id);
+            if (translated) window.scrollBy(0, translated.getBoundingClientRect().top - before.top);
+          }
+        }
+        page.querySelector<HTMLButtonElement>('button.lang')!.hidden = false;
+      }
+
+      const oldSections = new Map([
+        ['#inicio', 'top'], ['#mercados', 'markets'], ['#catalogos', 'products'],
+        ['#marcas', 'brands'], ['#como-funciona', 'how-it-works'], ['#nosotros', 'about'],
+        ['#preguntas', 'faq'], ['#contacto', 'contact']
+      ]);
+      function updateOldSection() {
+        const section = oldSections.get(location.hash);
+        if (!section) return;
+        history.replaceState(history.state, '', location.pathname + location.search + '#' + section);
+        document.getElementById(section)?.scrollIntoView();
+      }
+
+      setLanguage(preferredLanguage());
+      updateOldSection();
+      window.addEventListener('hashchange', updateOldSection);
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) setLanguage(preferredLanguage());
+      });
+
+      document.addEventListener('click', event => {
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest<HTMLButtonElement>('button.lang');
+        if (button) {
+          try { localStorage.setItem('lang', button.lang); } catch {}
+          setLanguage(button.lang);
+          document.querySelector<HTMLButtonElement>('button.lang')!.focus({ preventScroll: true });
+          return;
+        }
+        const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu')!;
+        if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
+      });
+      document.addEventListener('keydown', event => {
+        const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu')!;
+        if (event.key === 'Escape' && menu.open) {
+          menu.open = false;
+          menu.querySelector('summary')?.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

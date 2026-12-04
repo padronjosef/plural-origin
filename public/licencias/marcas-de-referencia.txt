@@ -1,0 +1,34 @@
+Reference logos used in Plural Origin catalogs
+
+Manufacturer sources
+
+Belkin — https://www.belkin.com/on/demandware.static/Sites-BELKUS-Site/-/default/dw4a8ea913/images/brand/belkin_logo_notm.svg
+Bosch — https://ocsmedia.boschtools.com/media/professional/central_assets/bosch_logo/bosch.svg
+CamelBak — https://www.camelbak.com/on/demandware.static/Sites-CamelbakUS-Site/-/default/dwdee51ae1/images/logo.svg
+Coleman — https://www.coleman.eu/on/demandware.static/Sites-colemanintl-Site/-/default/dw8cef72d9/images/brand-logo.svg
+Cuisinart — https://www.cuisinart.com/on/demandware.static/Sites-us-cuisinart-sfra-Site/-/default/dwdf063830/images/logo.svg
+Eaton — https://www.eaton.com/content/dam/eaton/global/logos/eaton-logo-small.png
+FURminator — https://www.furminator.net/_assets/1e37e4b7771dbb766d34c2b78f0d177a/images/FurminatorLogo.svg
+Fiskars — https://www.fiskars.com/cdn/shop/files/Fiskars_logo_Orange_RGB.png?v=1779880417&width=600
+GARDENA — https://us.gardena.com/cdn/shop/files/2025_GARDENA_Logo_Standard_RGB.png?v=1767825013&width=600
+IRIS USA — https://www.irisusainc.com/cdn/shop/files/IRIS_USA_Home_Navigational_logo.png?v=1780004378&width=400
+Joseph Joseph — https://us.josephjoseph.com/
+KONG — https://cdn11.bigcommerce.com/s-k3kxaf4rop/stencil/3cf21250-d169-013f-3069-4a0edb588e5f/e/4c395400-c4db-013f-74a0-3e6d5749cf02/img/logomark.svg
+Klein Tools — https://www.kleintools.com/sites/default/files/content/kt-stacked-black-bg.png
+Legrand — https://www.legrand.us/_ui/responsive/theme-lambda/images/logo/legrand-logo-desktop.svg
+Leviton — https://leviton.com/content/dam/leviton/lvt-logo.svg
+Logitech — https://www.logitech.com/content/dam/logitech/en/nav/brand-logos/logitech.svg
+MSR — https://cascadedesigns.com/cdn/shop/files/logo-header-msr.svg?v=1723451961
+Makita — https://cdn.makitatools.com/apps/cms/logo/d6fd3a5a-a919-46f1-9e08-bdc4345cb039_makita_l_500px.png
+Nylabone — https://www.nylabone.com/-/media/project/oneweb/nylabone/web-fy26-nb-logo_brandsite_224x135.png
+PetSafe — https://www.petsafe.com/static/petsafe-logo-v2-3fc2ead72232b2ae17cd539528bf0d7a.svg
+Petmate — https://www.petmate.com/cdn/shop/files/petmate-logo.svg?v=1763039624
+Philips — https://www.signify.com/content/dam/signify/master/homepage/logo-philips.png
+Samsung — https://www.samsung.com/us/
+SanDisk — https://www.sandisk.com/content/dam/store/en-us/assets/home-page/brand-logos/sandisk/sandisk-logo-white.svg
+SealLine — https://cascadedesigns.com/cdn/shop/files/logo-header-sealline.svg?v=1723451960
+Sony — https://www.sony.com/en/template/2023/img/logo.svg
+TP-Link — https://static.tp-link.com/assets/images/icon/logo.svg
+Therm-a-Rest — https://cascadedesigns.com/cdn/shop/files/logo-header-thermarest.svg?v=1723451960
+West Paw — https://www.westpaw.com/cdn/shop/files/Logo_horizontal.svg?v=1690319106
+Wilson — https://www.wilson.com/cdn/shop/files/wilson-logo.svg?v=1780069513

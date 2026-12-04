@@ -1,0 +1,24 @@
+---
+import type { Lang } from '../data/catalogs';
+interface Props { destination: string; language: Lang; }
+const { destination, language } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Page moved | Plural Origin</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(destination.split('#')[0], Astro.site)} />
+    <script define:vars={{destination, language}}>
+      // Remember the language of an old link for this tab while keeping shared URLs clean.
+      try { sessionStorage.setItem('entry-lang', language); } catch {}
+      const target = new URL(destination, location.origin);
+      target.search = location.search;
+      if (!target.hash) target.hash = location.hash;
+      location.replace(target.href);
+    </script>
+    <noscript><meta http-equiv="refresh" content={'0;url=' + destination} /></noscript>
+  </head>
+  <body><a href={destination}>Continue to Plural Origin</a></body>
+</html>

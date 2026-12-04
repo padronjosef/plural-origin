@@ -1,0 +1,28 @@
+{
+  "name": "plural-origin",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=22.23.4" },
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "pnpm build && playwright test",
+    "audit:lighthouse": "pnpm build && node scripts/lighthouse.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource/instrument-serif": "5.3.0",
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.65.2",
+    "lighthouse": "13.7.0",
+    "typescript": "5.9.3"
+  },
+  "pnpm": { "onlyBuiltDependencies": ["esbuild", "sharp"] }
+}

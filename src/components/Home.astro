@@ -1,0 +1,147 @@
+---
+import { catalogs, catalogUrl, featuredBrands, contactUrl, type Lang } from '../data/catalogs';
+import { copy } from '../data/copy';
+import { contact, phoneUrl } from '../data/contact';
+import { homeContent } from '../data/home';
+import Icon from './Icon.astro';
+import BrandMarquee from './BrandMarquee.astro';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const h = homeContent[lang];
+const t = copy[lang];
+---
+<section class="wrap hero">
+  <div class="hero-copy">
+    <h1>{h.hero[0]} <em>{h.hero[1]}</em></h1>
+    <p>{h.lead}</p>
+    <div class="hero-actions">
+      <a class="button" href="#products">{h.explore}<Icon name="down" size={17} /></a>
+      <a class="text-link" href={contactUrl}>{h.quote}<Icon name="diagonal" size={16} /></a>
+    </div>
+  </div>
+</section>
+
+<section class="markets band" id="markets">
+  <div class="wrap">
+    <div class="section-heading"><h2>{h.markets}</h2><p>{h.marketIntro}</p></div>
+    <div class="market-services">
+      <article>
+        <Icon name="warehouse" size={34} />
+        <div><h3>{h.domestic}</h3><p>{h.domesticBody}</p></div>
+      </article>
+      <article>
+        <Icon name="globe" size={34} />
+        <div><h3>{h.sourcing}</h3><p>{h.sourcingBody}</p></div>
+      </article>
+      <article>
+        <Icon name="ship" size={34} />
+        <div><h3>{h.exports}</h3><p>{h.exportBody}</p>
+          <a class="text-link" href={contactUrl}>{h.exportAction}<Icon name="diagonal" size={15} /></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="catalogs band" id="products">
+  <div class="wrap">
+    <div class="section-heading"><h2>{h.categories}</h2><p>{h.categoriesIntro}</p></div>
+    <div class="catalog-grid">
+      {catalogs.map(catalog => (
+        <a class="catalog-card" href={catalogUrl(catalog)}>
+          <span class="category-icon"><Icon name={catalog.icon} size={26} /></span>
+          <div><h3>{catalog.title[lang]}</h3><p>{catalog.intro[lang]}</p></div>
+          <Icon name="diagonal" size={16} />
+        </a>
+      ))}
+      <div class="product-request">
+        <h3>{h.productQuestion}</h3><p>{h.productAnswer}</p>
+        <a class="text-link" href={contactUrl}>{h.productAction}<Icon name="diagonal" size={16} /></a>
+      </div>
+    </div>
+    <section class="brand-strip" id="brands" aria-labelledby="brand-strip-title">
+      <h3 id="brand-strip-title">{t.brandStrip}</h3><BrandMarquee logos={featuredBrands} />
+    </section>
+  </div>
+</section>
+
+<section class="partner band">
+  <div class="wrap">
+    <div class="section-heading"><h2>{h.partner}</h2><p>{h.partnerIntro}</p></div>
+    <dl class="benefits">{h.benefits.map(([title, body]) => <div><dt>{title}</dt><dd>{body}</dd></div>)}</dl>
+  </div>
+</section>
+
+<section class="how band wrap" id="how-it-works">
+  <h2>{h.how}</h2>
+  <ol class="steps">{h.steps.map(([title, body], i) => (
+    <li><span aria-hidden="true">{String(i + 1).padStart(2, '0')}.</span><h3>{i === 1 ? <a href={contactUrl}>{title}</a> : title}</h3><p>{body}</p></li>
+  ))}</ol>
+  <a class="button" href={contactUrl}>{h.start}<Icon name="diagonal" size={16} /></a>
+</section>
+
+<section class="buyers band">
+  <div class="wrap editorial">
+    <div><h2>{h.buyers}</h2><p>{h.buyersIntro}</p></div>
+    <div><ul class="audiences">{h.audiences.map(audience => <li>{audience}</li>)}</ul><p>{h.buyersClosing}</p></div>
+  </div>
+</section>
+
+<section class="about band wrap" id="about">
+  <h2>{h.about}</h2>
+  <div class="about-intro">
+    <h3 class="about-title">{h.aboutTitle}</h3>
+    <p class="about-story">{h.aboutBody}</p>
+  </div>
+  <div class="principles">
+    <div><h3>{h.mission}</h3><p>{h.missionBody}</p></div>
+    <div><h3>{h.vision}</h3><p>{h.visionBody}</p></div>
+    <div><h3>{h.valuesTitle}</h3><ul>{h.values.map(value => <li>{value}</li>)}</ul></div>
+  </div>
+</section>
+
+<section class="faq band" id="faq">
+  <div class="wrap faq-inner">
+    <h2>{h.faq}</h2>
+    <div class="answers">{h.questions.map(([q, a]) => <details name="faq"><summary>{q}<Icon name="plus" /></summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+
+<section class="contact band" id="contact">
+  <div class="wrap contact-inner">
+    <div class="contact-intro">
+      <h2>{h.contact}</h2><p class="contact-lead">{h.contactLead}</p><p>{h.contactBody}</p>
+      <div class="hero-actions">
+        <a class="button light" href="#contact-details">{h.quote}<Icon name="diagonal" size={16} /></a>
+      </div>
+    </div>
+    <div class="contact-actions" id="contact-details">
+      <h3>{h.join}</h3>
+      {contact.email && (
+        <a href={'mailto:' + contact.email}>
+          <img src="/contact-icons/gmail.png" alt="" width="26" height="26" loading="lazy" />
+          <strong>{t.email}</strong><span>{contact.email}</span>
+        </a>
+      )}
+      {contact.address && (
+        <address><a href={contact.map}>
+          <img src="/contact-icons/google-maps.png" alt="" width="26" height="26" loading="lazy" />
+          <strong>{t.address}</strong><span>{contact.address}</span>
+        </a></address>
+      )}
+      {contact.whatsapp && (
+        <a href={'https://wa.me/' + contact.whatsapp + '?text=' + encodeURIComponent(t.whatsappMessage)}>
+          <img src="/contact-icons/whatsapp.svg" alt="" width="26" height="26" loading="lazy" />
+          <strong>WhatsApp</strong><span>{contact.whatsapp === contact.phone.replace(/\D/g, '') ? contact.phone : '+' + contact.whatsapp}</span>
+        </a>
+      )}
+      {contact.phone && (
+        <a href={phoneUrl}>
+          <Icon name="phone" size={26} />
+          <strong>{t.phone}</strong><span>{contact.phone}</span>
+        </a>
+      )}
+    </div>
+  </div>
+</section>

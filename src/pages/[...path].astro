@@ -1,0 +1,42 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { catalogs, catalogUrl, contactUrl, type Lang, type Catalog } from '../data/catalogs';
+import Layout from '../layouts/Layout.astro';
+import LegacyRedirect from '../components/LegacyRedirect.astro';
+
+type Props = {
+  catalog?: Catalog;
+  redirect?: { destination: string; language: Lang };
+};
+
+export const getStaticPaths = (() => {
+  const route = (path: string, props: Props) => ({
+    params: { path: path.slice(1, -1) || undefined }, props
+  });
+  const redirect = (path: string, destination: string, language: Lang) =>
+    route(path, { redirect: { destination, language } });
+
+  const oldCatalogs = [
+    ['home-and-tools', 'hogar-y-herramientas', '/#products'],
+    ['fragrance', 'fragancias', '/catalogs/fragrances-and-personal-care/'],
+    ['tabletop-play', 'juegos-de-mesa', '/catalogs/toys-games-and-collectibles/'],
+    ['collectible-toys', 'juguetes-de-coleccion', '/catalogs/toys-games-and-collectibles/'],
+    ...catalogs.map(catalog => [catalog.slug.en, catalog.slug.es, catalogUrl(catalog)])
+  ];
+
+  return [
+    route('/', {}),
+    ...catalogs.map(catalog => route(catalogUrl(catalog), { catalog })),
+    redirect('/en/', '/', 'en'),
+    redirect('/en/quote/', contactUrl, 'en'),
+    redirect('/cotizar/', contactUrl, 'es'),
+    ...oldCatalogs.flatMap(([english, spanish, destination]) => [
+      redirect('/en/catalogs/' + english + '/', destination, 'en'),
+      redirect('/catalogos/' + spanish + '/', destination, 'es')
+    ])
+  ];
+}) satisfies GetStaticPaths;
+
+const { catalog, redirect } = Astro.props;
+---
+{redirect ? <LegacyRedirect {...redirect} /> : <Layout {catalog} />}

@@ -1,0 +1,7 @@
+---
+import { contact, phoneUrl } from '../data/contact';
+---
+<div class="direct-links">
+  {contact.phone && <a href={phoneUrl}>{contact.phone}</a>}
+  {contact.email && <a href={'mailto:' + contact.email}>{contact.email}</a>}
+</div>

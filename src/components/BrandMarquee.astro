@@ -1,0 +1,19 @@
+---
+import type { Brand } from '../data/brands';
+interface Props { logos: Brand[]; }
+const { logos } = Astro.props;
+// Repeat short lists so one loop is wider than any screen, then render that loop twice
+// so translating the track by -50% restarts seamlessly.
+const loop = Array.from({ length: logos.length ? Math.ceil(14 / logos.length) : 0 }, () => logos).flat();
+const seconds = loop.length * 3;
+const logo = (brand: Brand, decorative: boolean) => ({
+  class: brand.width / brand.height < 2 ? 'logo-compact' : undefined,
+  src: brand.src, alt: decorative ? '' : brand.name, width: brand.width, height: brand.height
+});
+---
+<div class="brand-marquee" style={'--marquee-duration: ' + seconds + 's'}>
+  <div class="brand-track">
+    <ul class="brand-logos">{logos.map(item => <li><img {...logo(item, false)} loading="lazy" decoding="async" /></li>)}{loop.slice(logos.length).map(item => <li aria-hidden="true" class="brand-repeat"><img {...logo(item, true)} loading="lazy" decoding="async" /></li>)}</ul>
+    <ul class="brand-logos brand-repeat" aria-hidden="true">{loop.map(item => <li><img {...logo(item, true)} loading="lazy" decoding="async" /></li>)}</ul>
+  </div>
+</div>
