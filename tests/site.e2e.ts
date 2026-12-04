@@ -49,10 +49,23 @@ test('the homepage links to all eleven catalogs and supports keyboard access to 
   await expect(first).toHaveCSS('border-top-width', '0px');
 });
 
+test('the hero uses the first view on phones and tablets and keeps both actions in reach', async ({ page }) => {
+  const hero = page.locator('.hero');
+  for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 768, height: 1024 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto(homePath);
+    const height = await hero.evaluate(element => element.getBoundingClientRect().height);
+    expect(height).toBeGreaterThanOrEqual(viewport.height * 0.8);
+    await expect(hero.getByRole('link').first()).toBeInViewport({ ratio: 1 });
+    await expect(hero.getByRole('link').last()).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('switching languages preserves the URL of every catalog', async ({ page }) => {
   for (const [i, path] of catalogPaths.entries()) {
     await page.goto(path);
     await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('.detail-copy > h1:first-child')).toBeVisible();
     await expect(page.locator('main dt')).toHaveCount(3);
     await expect(page.locator('.next-catalog')).toHaveAttribute('href', catalogPaths[(i + 1) % catalogPaths.length]);
     await page.getByRole('button', { name: 'EN · English' }).click();

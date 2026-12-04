@@ -13,8 +13,11 @@ const next = catalogs[(catalogs.findIndex(item => item.slug.en === catalog.slug.
 <div class="wrap detail">
   <a class="text-link back-link" href={sitePath('/#products')}><Icon name="left" size={16} />{t.all}</a>
   <section class="detail-hero">
-    <div class="detail-copy"><Icon name={catalog.icon} size={32} /><h1>{catalog.title[lang]}<span class="dot">.</span></h1><p>{catalog.intro[lang]}</p>
-    <a class="button" href={sitePath(contactUrl)}>{t.add}<Icon name="diagonal" /></a></div>
+    <div class="detail-copy">
+      <h1>{catalog.title[lang]}<span class="dot">.</span></h1>
+      <p>{catalog.intro[lang]}</p>
+      <a class="button" href={sitePath(contactUrl)}>{t.add}<Icon name="diagonal" /></a>
+    </div>
   </section>
   {brands.length > 0 && <section class="brand-strip" id="brands" aria-labelledby="brand-strip-title">
     <h2 id="brand-strip-title">{catalog.referenceBrands?.length ? t.referenceBrands : t.brandStrip}</h2>
