@@ -1,4 +1,4 @@
-Huggies logo (public/marcas/bebe/huggies.svg), from Wikimedia Commons: File:Huggies_logo.svg (https://commons.wikimedia.org/wiki/File:Huggies_logo.svg)
+Huggies logo (public/brands/baby/huggies.svg), from Wikimedia Commons: File:Huggies_logo.svg (https://commons.wikimedia.org/wiki/File:Huggies_logo.svg)
 
 This file is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
 The license is available at https://creativecommons.org/licenses/by-sa/4.0/

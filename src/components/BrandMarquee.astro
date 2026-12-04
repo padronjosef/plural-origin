@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../utils/site-path';
 import type { Brand } from '../data/brands';
 interface Props { logos: Brand[]; }
 const { logos } = Astro.props;
@@ -8,7 +9,7 @@ const loop = Array.from({ length: logos.length ? Math.ceil(14 / logos.length) : 
 const seconds = loop.length * 3;
 const logo = (brand: Brand, decorative: boolean) => ({
   class: brand.width / brand.height < 2 ? 'logo-compact' : undefined,
-  src: brand.src, alt: decorative ? '' : brand.name, width: brand.width, height: brand.height
+  src: sitePath(brand.src), alt: decorative ? '' : brand.name, width: brand.width, height: brand.height
 });
 ---
 <div class="brand-marquee" style={'--marquee-duration: ' + seconds + 's'}>

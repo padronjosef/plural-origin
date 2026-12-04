@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../utils/site-path';
 import { catalogs, catalogUrl, contactUrl, type Catalog, type Lang } from '../data/catalogs';
 import { copy } from '../data/copy';
 import Icon from './Icon.astro';
@@ -7,13 +8,13 @@ interface Props { lang: Lang; catalog: Catalog; }
 const { lang, catalog } = Astro.props;
 const t = copy[lang];
 const brands = [...catalog.brands, ...(catalog.referenceBrands ?? [])];
-const next = catalogs[(catalogs.findIndex(item => item.id === catalog.id) + 1) % catalogs.length];
+const next = catalogs[(catalogs.findIndex(item => item.slug.en === catalog.slug.en) + 1) % catalogs.length];
 ---
 <div class="wrap detail">
-  <a class="text-link back-link" href="/#products"><Icon name="left" size={16} />{t.all}</a>
+  <a class="text-link back-link" href={sitePath('/#products')}><Icon name="left" size={16} />{t.all}</a>
   <section class="detail-hero">
     <div class="detail-copy"><Icon name={catalog.icon} size={32} /><h1>{catalog.title[lang]}<span class="dot">.</span></h1><p>{catalog.intro[lang]}</p>
-    <a class="button" href={contactUrl}>{t.add}<Icon name="diagonal" /></a></div>
+    <a class="button" href={sitePath(contactUrl)}>{t.add}<Icon name="diagonal" /></a></div>
   </section>
   {brands.length > 0 && <section class="brand-strip" id="brands" aria-labelledby="brand-strip-title">
     <h2 id="brand-strip-title">{catalog.referenceBrands?.length ? t.referenceBrands : t.brandStrip}</h2>
@@ -23,5 +24,5 @@ const next = catalogs[(catalogs.findIndex(item => item.id === catalog.id) + 1) %
     <div><h2>{t.assortment}</h2><p>{t.illustrative}</p></div>
     <dl class="lines">{catalog.lines[lang].map(([title, description]) => <div><dt>{title}</dt><dd>{description}</dd></div>)}</dl>
   </section>
-  <a class="next-catalog" href={catalogUrl(next)}><span>{t.nextCatalog}</span><strong>{next.title[lang]}</strong><Icon name="right" size={27} /></a>
+  <a class="next-catalog" href={sitePath(catalogUrl(next))}><span>{t.nextCatalog}</span><strong>{next.title[lang]}</strong><Icon name="right" size={27} /></a>
 </div>

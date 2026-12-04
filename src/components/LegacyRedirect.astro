@@ -1,7 +1,9 @@
 ---
+import { sitePath } from '../utils/site-path';
 import type { Lang } from '../data/catalogs';
 interface Props { destination: string; language: Lang; }
 const { destination, language } = Astro.props;
+const targetPath = sitePath(destination);
 ---
 <!doctype html>
 <html lang="en">
@@ -9,16 +11,16 @@ const { destination, language } = Astro.props;
     <meta charset="utf-8" />
     <title>Page moved | Plural Origin</title>
     <meta name="robots" content="noindex" />
-    <link rel="canonical" href={new URL(destination.split('#')[0], Astro.site)} />
-    <script define:vars={{destination, language}}>
+    <link rel="canonical" href={new URL(targetPath.split('#')[0], Astro.site)} />
+    <script define:vars={{targetPath, language}}>
       // Remember the language of an old link for this tab while keeping shared URLs clean.
       try { sessionStorage.setItem('entry-lang', language); } catch {}
-      const target = new URL(destination, location.origin);
+      const target = new URL(targetPath, location.origin);
       target.search = location.search;
       if (!target.hash) target.hash = location.hash;
       location.replace(target.href);
     </script>
-    <noscript><meta http-equiv="refresh" content={'0;url=' + destination} /></noscript>
+    <noscript><meta http-equiv="refresh" content={'0;url=' + targetPath} /></noscript>
   </head>
-  <body><a href={destination}>Continue to Plural Origin</a></body>
+  <body><a href={targetPath}>Continue to Plural Origin</a></body>
 </html>

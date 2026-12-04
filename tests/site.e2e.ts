@@ -20,7 +20,9 @@ const slugs = {
   es: ['hogar-y-cocina', 'herramientas-y-ferreteria', 'electronica-y-tecnologia', 'fragancias-y-cuidado-personal', 'bebe-y-crianza', 'juguetes-juegos-y-coleccionables', 'articulos-para-mascotas', 'deportes-y-aire-libre', 'cesped-y-jardin', 'electricidad-e-iluminacion', 'almacenamiento-y-organizacion'],
   en: ['home-and-kitchen', 'tools-and-hardware', 'electronics-and-technology', 'fragrances-and-personal-care', 'baby-and-nursery', 'toys-games-and-collectibles', 'pet-supplies', 'sports-and-outdoors', 'lawn-and-garden', 'electrical-and-lighting', 'storage-and-organization']
 };
-const catalogPaths = slugs.en.map(slug => '/catalogs/' + slug + '/');
+const homePath = (process.env.SITE_BASE_PATH || '').replace(/\/$/, '') + '/';
+const siteOrigin = process.env.SITE_URL || 'https://pluralorigin.com';
+const catalogPaths = slugs.en.map(slug => homePath + 'catalogs/' + slug + '/');
 const catalogStrips = [
   { example: 'KitchenAid', references: true }, { example: 'Klein Tools', references: true },
   { example: 'Sony', references: true }, { example: 'Dior', references: false },
@@ -31,7 +33,7 @@ const catalogStrips = [
 ];
 
 test('the homepage links to all eleven catalogs and supports keyboard access to FAQs', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(homePath);
   await page.getByRole('link', { name: 'Explorar productos' }).click();
   await expect(page).toHaveURL(/\/#products$/);
   await expect(page.locator('.catalog-card')).toHaveCount(11);
@@ -56,7 +58,7 @@ test('switching languages preserves the URL of every catalog', async ({ page }) 
     await page.getByRole('button', { name: 'EN · English' }).click();
     await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === path);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('link', { name: 'Quote this catalog' })).toHaveAttribute('href', '/#contact');
+    await expect(page.getByRole('link', { name: 'Quote this catalog' })).toHaveAttribute('href', homePath + '#contact');
     await page.getByRole('button', { name: 'ES · Español' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === path);
@@ -64,17 +66,17 @@ test('switching languages preserves the URL of every catalog', async ({ page }) 
 });
 
 test('legacy quote form links redirect to the contact section', async ({ page }) => {
-  for (const path of ['/cotizar/?catalog=bebe', '/en/quote/']) {
+  for (const path of [homePath + 'cotizar/?catalog=bebe', homePath + 'en/quote/']) {
     await page.goto(path);
-    await expect(page).toHaveURL(url => url.pathname + url.hash === '/#contact');
+    await expect(page).toHaveURL(url => url.pathname + url.hash === homePath + '#contact');
     await expect(page.locator('#contact')).toBeInViewport();
     await expect(page.locator('form')).toHaveCount(0);
   }
 });
 
 test('a shared Markets link keeps its destination when switching languages', async ({ page }) => {
-  await page.goto('/en/?ref=partner#mercados');
-  const target = (url: URL) => url.pathname + url.search + url.hash === '/?ref=partner#markets';
+  await page.goto(homePath + 'en/?ref=partner#mercados');
+  const target = (url: URL) => url.pathname + url.search + url.hash === homePath + '?ref=partner#markets';
   await expect(page).toHaveURL(target);
   await expect(page.locator('#markets h2')).toBeInViewport();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -88,25 +90,26 @@ test('a shared Markets link keeps its destination when switching languages', asy
   await expect(page.locator('#markets h2')).toBeInViewport();
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   await page.evaluate(() => { location.hash = 'preguntas'; });
-  await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === '/?ref=partner#faq');
+  await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === homePath + '?ref=partner#faq');
   await expect(page.locator('#faq h2')).toBeInViewport();
   await page.getByRole('button', { name: 'EN · English' }).click();
   await expect(page.locator('#faq h2')).toBeInViewport();
 });
 
 test('the sitemap and canonical links expose one URL per page', async ({ page, request }) => {
-  const paths = ['/', ...catalogPaths];
-  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const paths = [homePath, ...catalogPaths];
+  const sitemap = await (await request.get(homePath + 'sitemap.xml')).text();
   expect(sitemap.match(/<loc>/g)).toHaveLength(paths.length);
-  expect(await (await request.get('/robots.txt')).text()).toContain('https://pluralorigin.com/sitemap.xml');
+  expect(await (await request.get(homePath + 'robots.txt')).text()).toContain(siteOrigin + homePath + 'sitemap.xml');
   for (const path of paths) {
-    const canonical = 'https://pluralorigin.com' + path;
+    const canonical = siteOrigin + path;
     expect(sitemap).toContain('<loc>' + canonical + '</loc>');
     const res = await page.goto(path);
     expect(res?.status()).toBe(200);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', canonical);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical);
-    await expect(page.locator('a[href^="/en/"], a[href^="/es/"], a[href^="/catalogos/"]')).toHaveCount(0);
+    const oldLinks = ['en/', 'es/', 'catalogos/'].map(prefix => `a[href^="${homePath}${prefix}"]`);
+    await expect(page.locator(oldLinks.join(', '))).toHaveCount(0);
     expect(await page.title()).toContain('Plural Origin');
     expect(await page.locator('a[href=""], a[href="mailto:"], a[href="tel:"], a[href="https://wa.me/"]').count()).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -115,7 +118,7 @@ test('the sitemap and canonical links expose one URL per page', async ({ page, r
 
 test('the mobile menu supports keyboard navigation and closes after use', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto('/');
+  await page.goto(homePath);
   await page.getByRole('button', { name: 'EN · English' }).click();
   const menu = page.locator('.mobile-menu');
   await menu.locator('summary').focus();
@@ -133,12 +136,12 @@ test('the mobile menu supports keyboard navigation and closes after use', async 
 test.describe('HTML without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('visitors can browse all eleven catalogs and reach the contact section', async ({ page }) => {
-    await page.goto('/#products');
+    await page.goto(homePath + '#products');
     await expect(page.locator('.catalog-card')).toHaveCount(11);
     await page.getByRole('link', { name: 'Baby & Nursery' }).click();
     await expect(page.locator('h1')).toHaveText('Baby & Nursery.');
     await page.getByRole('link', { name: 'Quote this catalog' }).click();
-    await expect(page).toHaveURL(url => url.pathname + url.hash === '/#contact');
+    await expect(page).toHaveURL(url => url.pathname + url.hash === homePath + '#contact');
     await expect(page.locator('#contact')).toBeInViewport();
   });
 });
@@ -148,8 +151,8 @@ test.describe('browser language on the homepage', () => {
     test.describe(locale, () => {
       test.use({ locale });
       test('opens the same URL in ' + expected, async ({ page }) => {
-        await page.goto('/?ref=partner#contacto');
-        await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === '/?ref=partner#contact');
+        await page.goto(homePath + '?ref=partner#contacto');
+        await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === homePath + '?ref=partner#contact');
         await expect(page.locator('html')).toHaveAttribute('lang', expected);
         await expect(page.locator('#contact')).toBeInViewport();
       });
@@ -164,7 +167,7 @@ test.describe('browser language on the homepage', () => {
       await page.getByRole('button', { name: 'ES · Español' }).click();
       await expect(page.locator('html')).toHaveAttribute('lang', 'es');
       await page.getByRole('link', { name: 'Cotizar este catálogo' }).click();
-      await expect(page).toHaveURL(url => url.pathname + url.hash === '/#contact');
+      await expect(page).toHaveURL(url => url.pathname + url.hash === homePath + '#contact');
       await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     });
   });
@@ -177,7 +180,7 @@ for (const [locale, region, faq] of [
   test.describe('market coverage in ' + locale, () => {
     test.use({ locale });
     test('the homepage describes domestic distribution and exports to Latin America', async ({ page }) => {
-      await page.goto('/');
+      await page.goto(homePath);
       await expect(page.locator('#markets .section-heading p')).toHaveText(region);
       await expect(page.locator('#markets article > svg')).toHaveCount(3);
       await expect(page.locator('.hero')).not.toHaveText(region);
@@ -190,7 +193,7 @@ for (const [locale, region, faq] of [
 
 test.describe('social sharing previews', () => {
   test.use({ locale: 'es-ES' });
-  for (const path of ['/', catalogPaths[3], catalogPaths[2]]) {
+  for (const path of [homePath, catalogPaths[3], catalogPaths[2]]) {
     test(path + ' includes a title, description and JPEG image for WhatsApp', async ({ page, request }) => {
       await page.goto(path);
       const meta = (key: string) => page.locator(`meta[property="${key}"], meta[name="${key}"]`).getAttribute('content');
@@ -216,7 +219,7 @@ for (const [locale, distributed, requested] of [
   test.describe('category carousels in ' + locale, () => {
     test.use({ locale, reducedMotion: 'reduce' });
     const strips = [
-      { path: '/', heading: distributed, example: 'KitchenAid' },
+      { path: homePath, heading: distributed, example: 'KitchenAid' },
       ...catalogPaths.map((path, index) => ({
         path, heading: catalogStrips[index].references ? requested : distributed, example: catalogStrips[index].example
       }))
@@ -231,7 +234,7 @@ for (const [locale, distributed, requested] of [
         const names = await logos.evaluateAll(images => images.map(image => image.getAttribute('alt')));
         expect(names).toContain(example);
         expect(new Set(names).size).toBe(names.length);
-        if (path === '/') {
+        if (path === homePath) {
           expect(names).toHaveLength(10);
           expect(names).not.toContain('Sony');
         } else {
@@ -257,7 +260,7 @@ test.describe('brand logos on mobile', () => {
   for (const width of [320, 360]) {
     test('brand strips fit a ' + width + ' px phone screen', async ({ page }) => {
       await page.setViewportSize({ width, height: 720 });
-      for (const path of ['/', ...catalogPaths]) {
+      for (const path of [homePath, ...catalogPaths]) {
         await page.goto(path);
         const strip = page.locator('.brand-strip');
         await strip.scrollIntoViewIfNeeded();
@@ -287,7 +290,7 @@ test('assortment ideas include the brands distributed in each catalog', async ({
 
 test.describe('brand carousel', () => {
   test.use({ locale: 'es-ES' });
-  for (const path of ['/', catalogPaths[0], catalogPaths[2], catalogPaths[3], catalogPaths[6]]) {
+  for (const path of [homePath, catalogPaths[0], catalogPaths[2], catalogPaths[3], catalogPaths[6]]) {
     test(path + ' displays the logos in a single scrolling row', async ({ page }) => {
       await page.goto(path);
       const marquee = page.locator('.brand-marquee');
@@ -305,7 +308,7 @@ test.describe('brand carousel', () => {
   test.describe('reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
     test('each brand appears once in a static list', async ({ page }) => {
-      await page.goto('/');
+      await page.goto(homePath);
       expect(await page.locator('.brand-track').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
       const alts = await page.locator('.brand-marquee img:visible').evaluateAll(imgs => imgs.map(img => img.getAttribute('alt')));
       expect(alts.every(Boolean)).toBe(true);
@@ -315,7 +318,7 @@ test.describe('brand carousel', () => {
 });
 
 test('the English homepage includes the supplied copy, contact details and logo', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(homePath);
   await page.getByRole('button', { name: 'EN · English' }).click();
   const text = (await page.locator('main').textContent())!.replace(/\s+/g, ' ');
   for (const phrase of Object.values(homeContent.en).flat(2)) expect(text).toContain(phrase);
@@ -330,26 +333,26 @@ test('the English homepage includes the supplied copy, contact details and logo'
   await expect(title.locator('*')).toHaveCount(0);
   await expect(details.getByRole('link')).toHaveCount(4);
   await expect(details.locator('address a')).toHaveAttribute('href', /google\.com\/maps\/.+OKEMOS/);
-  await expect(details.locator('address img')).toHaveAttribute('src', '/contact-icons/google-maps.png');
+  await expect(details.locator('address img')).toHaveAttribute('src', homePath + 'contact-icons/google-maps.png');
   await expect(details.locator('address svg')).toHaveCount(0);
-  await expect(details.locator('a[href="mailto:support@pluralorigin.com"] img')).toHaveAttribute('src', '/contact-icons/gmail.png');
-  await expect(details.locator('a[href^="https://wa.me/"] img')).toHaveAttribute('src', '/contact-icons/whatsapp.svg');
+  await expect(details.locator('a[href="mailto:support@pluralorigin.com"] img')).toHaveAttribute('src', homePath + 'contact-icons/gmail.png');
+  await expect(details.locator('a[href^="https://wa.me/"] img')).toHaveAttribute('src', homePath + 'contact-icons/whatsapp.svg');
   await expect(details.locator('a[href^="tel:"] svg')).toBeVisible();
   await page.getByRole('link', { name: 'Request a Product Quote' }).click();
-  await expect(page).toHaveURL(url => url.pathname + url.hash === '/#contact');
+  await expect(page).toHaveURL(url => url.pathname + url.hash === homePath + '#contact');
   await expect(page.locator('#contact')).toBeInViewport();
 });
 
 test('legacy catalog links reach their original destinations', async ({ page }) => {
   for (const [i, path] of catalogPaths.entries()) {
-    for (const previous of ['/en' + path, '/catalogos/' + slugs.es[i] + '/']) {
+    for (const previous of [homePath + 'en/catalogs/' + slugs.en[i] + '/', homePath + 'catalogos/' + slugs.es[i] + '/']) {
       await page.goto(previous);
       await expect(page).toHaveURL(url => url.pathname === path);
       await expect(page.locator('h1')).toBeVisible();
     }
   }
-  await page.goto('/en/catalogs/collectible-toys/');
+  await page.goto(homePath + 'en/catalogs/collectible-toys/');
   await expect(page).toHaveURL(url => url.pathname === catalogPaths[5]);
-  await page.goto('/en/catalogs/home-and-tools/');
-  await expect(page).toHaveURL(url => url.pathname + url.hash === '/#products');
+  await page.goto(homePath + 'en/catalogs/home-and-tools/');
+  await expect(page).toHaveURL(url => url.pathname + url.hash === homePath + '#products');
 });

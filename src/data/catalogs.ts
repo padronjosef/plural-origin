@@ -6,7 +6,6 @@ type Localized<T> = Record<Lang, T>;
 type Line = [string, string];
 
 export interface Catalog {
-  id: string;
   icon: IconName;
   slug: Localized<string>;
   title: Localized<string>;
@@ -19,7 +18,7 @@ export interface Catalog {
 // Assortment examples, with only the brands already documented by Plural Origin.
 export const catalogs: Catalog[] = [
   {
-    id: 'cocina', icon: 'cooking',
+    icon: 'cooking',
     slug: { es: 'hogar-y-cocina', en: 'home-and-kitchen' },
     title: { es: 'Hogar y cocina', en: 'Home & Kitchen' },
     intro: { es: 'Ollas y sartenes, accesorios de cocina, utensilios, pequeños electrodomésticos y artículos prácticos para el hogar y el día a día.', en: 'Cookware, kitchen accessories, utensils, small appliances, household essentials, and practical products for everyday living.' },
@@ -31,7 +30,7 @@ export const catalogs: Catalog[] = [
     referenceBrands: brandList('Cuisinart', 'Black+Decker')
   },
   {
-    id: 'herramientas', icon: 'wrench',
+    icon: 'wrench',
     slug: { es: 'herramientas-y-ferreteria', en: 'tools-and-hardware' },
     title: { es: 'Herramientas y ferretería', en: 'Tools & Hardware' },
     intro: { es: 'Herramientas manuales y eléctricas, accesorios de construcción, artículos de ferretería y equipos para proyectos profesionales y mejoras del hogar.', en: 'Hand tools, power tools, construction accessories, hardware, and equipment for professional and home improvement projects.' },
@@ -43,7 +42,7 @@ export const catalogs: Catalog[] = [
     referenceBrands: brandList('Bosch', 'Makita', 'Klein Tools')
   },
   {
-    id: 'electronica', icon: 'headphones',
+    icon: 'headphones',
     slug: { es: 'electronica-y-tecnologia', en: 'electronics-and-technology' },
     title: { es: 'Electrónica y tecnología', en: 'Electronics & Technology' },
     intro: { es: 'Audífonos, altavoces, accesorios de carga y para móviles, periféricos de computadora y electrónica de consumo.', en: 'Headphones, speakers, charging accessories, mobile accessories, computer peripherals, and consumer electronics.' },
@@ -55,7 +54,7 @@ export const catalogs: Catalog[] = [
     referenceBrands: brandList('Sony', 'Logitech', 'Samsung', 'Belkin', 'TP-Link', 'SanDisk')
   },
   {
-    id: 'fragancias', icon: 'perfume',
+    icon: 'perfume',
     slug: { es: 'fragancias-y-cuidado-personal', en: 'fragrances-and-personal-care' },
     title: { es: 'Fragancias y cuidado personal', en: 'Fragrances & Personal Care' },
     intro: { es: 'Perfumes, colonias, colecciones de fragancias, accesorios de belleza y productos de cuidado personal.', en: 'Perfumes, colognes, fragrance collections, beauty accessories, and personal care products.' },
@@ -66,7 +65,7 @@ export const catalogs: Catalog[] = [
     brands: brandList('Calvin Klein', 'Carolina Herrera', 'Chanel', 'Dior', 'Hugo Boss', 'Lacoste')
   },
   {
-    id: 'bebe', icon: 'stroller',
+    icon: 'stroller',
     slug: { es: 'bebe-y-crianza', en: 'baby-and-nursery' },
     title: { es: 'Bebé y crianza', en: 'Baby & Nursery' },
     intro: { es: 'Coches de paseo, sillas de auto, accesorios para el cuarto del bebé, artículos de alimentación y básicos para bebés y sus familias.', en: 'Strollers, car seats, nursery accessories, feeding products, and everyday essentials for babies and families.' },
@@ -77,7 +76,7 @@ export const catalogs: Catalog[] = [
     brands: brandList('Chicco', 'Fisher-Price', 'Graco', 'Huggies', 'Pampers', 'Philips Avent')
   },
   {
-    id: 'juegos', icon: 'dice',
+    icon: 'dice',
     slug: { es: 'juguetes-juegos-y-coleccionables', en: 'toys-games-and-collectibles' },
     title: { es: 'Juguetes, juegos y coleccionables', en: 'Toys, Games & Collectibles' },
     intro: { es: 'Juguetes educativos, juegos de mesa, figuras de acción, artículos de colección, vehículos de juguete y entretenimiento para distintas edades.', en: 'Educational toys, board games, action figures, collectible items, toy vehicles, and entertainment products for different ages.' },
@@ -88,7 +87,7 @@ export const catalogs: Catalog[] = [
     brands: brandList('Hasbro', 'Mattel', 'Monopoly', 'Ravensburger', 'UNO', 'Bandai', 'Barbie', 'Funko', 'Hot Wheels', 'LEGO', 'Pokémon')
   },
   {
-    id: 'mascotas', icon: 'paw',
+    icon: 'paw',
     slug: { es: 'articulos-para-mascotas', en: 'pet-supplies' },
     title: { es: 'Artículos para mascotas', en: 'Pet Supplies' },
     intro: { es: 'Accesorios, juguetes, productos de alimentación, artículos de aseo y básicos diarios para mascotas.', en: 'Pet accessories, toys, feeding products, grooming supplies, and everyday essentials for pets.' },
@@ -100,7 +99,7 @@ export const catalogs: Catalog[] = [
     referenceBrands: brandList('KONG', 'PetSafe', 'FURminator', 'Petmate', 'West Paw', 'Nylabone')
   },
   {
-    id: 'deportes', icon: 'tent',
+    icon: 'tent',
     slug: { es: 'deportes-y-aire-libre', en: 'sports-and-outdoors' },
     title: { es: 'Deportes y aire libre', en: 'Sports & Outdoors' },
     intro: { es: 'Equipo de camping, accesorios para actividades al aire libre, artículos de entrenamiento, equipo recreativo y básicos de viaje.', en: 'Camping equipment, outdoor accessories, fitness products, recreational equipment, and travel essentials.' },
@@ -112,7 +111,7 @@ export const catalogs: Catalog[] = [
     referenceBrands: brandList('Coleman', 'Wilson', 'CamelBak', 'MSR', 'Therm-a-Rest', 'SealLine')
   },
   {
-    id: 'jardin', icon: 'sprout',
+    icon: 'sprout',
     slug: { es: 'cesped-y-jardin', en: 'lawn-and-garden' },
     title: { es: 'Césped y jardín', en: 'Lawn & Garden' },
     intro: { es: 'Herramientas de jardinería, macetas, accesorios de riego y equipos para el cuidado del jardín y otros espacios exteriores.', en: 'Gardening tools, planters, watering accessories, outdoor maintenance products, and garden equipment.' },
@@ -124,7 +123,7 @@ export const catalogs: Catalog[] = [
     referenceBrands: brandList('Fiskars', 'GARDENA', 'Black+Decker', 'DeWalt', 'Bosch', 'Makita')
   },
   {
-    id: 'iluminacion', icon: 'bulb',
+    icon: 'bulb',
     slug: { es: 'electricidad-e-iluminacion', en: 'electrical-and-lighting' },
     title: { es: 'Electricidad e iluminación', en: 'Electrical & Lighting' },
     intro: { es: 'Soluciones de iluminación, productos LED, accesorios eléctricos, cables de extensión y suministros relacionados.', en: 'Lighting solutions, LED products, electrical accessories, extension cords, and related supplies.' },
@@ -136,7 +135,7 @@ export const catalogs: Catalog[] = [
     referenceBrands: brandList('Philips', 'Legrand', 'Leviton', 'Eaton', 'Klein Tools', 'DeWalt')
   },
   {
-    id: 'organizacion', icon: 'storage',
+    icon: 'storage',
     slug: { es: 'almacenamiento-y-organizacion', en: 'storage-and-organization' },
     title: { es: 'Almacenamiento y organización', en: 'Storage & Organization' },
     intro: { es: 'Contenedores, estanterías, organizadores y artículos prácticos para espacios residenciales y comerciales.', en: 'Storage containers, shelving solutions, home organizers, and practical products for residential and commercial spaces.' },

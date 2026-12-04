@@ -1,5 +1,6 @@
 ---
-import type { Lang, Catalog } from '../data/catalogs';
+import { sitePath } from '../utils/site-path';
+import { catalogUrl, type Lang, type Catalog } from '../data/catalogs';
 import { copy } from '../data/copy';
 import SiteContent from '../components/SiteContent.astro';
 import sans from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
@@ -13,7 +14,7 @@ const metadata = (lang: Lang) => ({
 });
 const english = metadata('en');
 const spanish = metadata('es');
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(sitePath(catalog ? catalogUrl(catalog) : '/'), Astro.site);
 ---
 <!doctype html>
 <html lang="en">
@@ -30,13 +31,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content="Plural Origin" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content={new URL('/marca/plural-origin-social.jpg', Astro.site)} />
+    <meta property="og:image" content={new URL(sitePath('/brand/plural-origin-social.jpg'), Astro.site)} />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Plural Origin™" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/marca/simbolo.svg?v=3" type="image/svg+xml" />
+    <link rel="icon" href={sitePath('/brand/symbol.svg?v=3')} type="image/svg+xml" />
     <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin="anonymous" />
   </head>
   <body id="top">

@@ -10,7 +10,7 @@ const categories = ['performance', 'accessibility', 'best-practices', 'seo'];
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');
 const paths = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => new URL(match[1]).pathname);
 if (paths.length === 0) throw new Error('The production sitemap is empty.');
-paths.splice(1, 0, '/#products');
+paths.splice(1, 0, paths[0] + '#products');
 
 const reports = 'reports/lighthouse';
 await mkdir(reports, { recursive: true });
