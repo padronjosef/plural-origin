@@ -9,7 +9,7 @@ const cli = fileURLToPath(new URL('../node_modules/lighthouse/cli/index.js', imp
 const categories = ['performance', 'accessibility', 'best-practices', 'seo'];
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');
 const paths = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => new URL(match[1]).pathname);
-if (paths.length === 0) throw new Error('El sitemap de producción está vacío.');
+if (paths.length === 0) throw new Error('The production sitemap is empty.');
 paths.splice(1, 0, '/#products');
 
 const reports = 'reports/lighthouse';
@@ -19,7 +19,7 @@ const rows = [];
 try {
   for (const path of paths) {
     for (const profile of ['mobile', 'desktop']) {
-      const name = (path.replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || 'inicio') + '-' + profile;
+      const name = (path.replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || 'home') + '-' + profile;
       const output = reports + '/' + name;
       const args = [
         cli, 'http://127.0.0.1:' + server.port + path,
@@ -38,10 +38,10 @@ try {
   }
 } finally {
   await server.stop();
-  await writeFile(reports + '/resumen.json', JSON.stringify(rows, null, 2) + '\n');
+  await writeFile(reports + '/summary.json', JSON.stringify(rows, null, 2) + '\n');
 }
 
 if (rows.some(row => categories.some(key => row[key] !== 100))) {
-  console.error('Hay puntuaciones inferiores a 100. Consulta reports/lighthouse/resumen.json.');
+  console.error('Some scores are below 100. See reports/lighthouse/summary.json.');
   process.exitCode = 1;
 }

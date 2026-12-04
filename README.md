@@ -1,37 +1,33 @@
 # Plural Origin
 
-Sitio mayorista bilingüe de Astro y TypeScript para `https://pluralorigin.com/`. Se genera de forma estática y se puede servir directamente desde `dist/`.
+Plural Origin’s wholesale website is built with Astro and TypeScript. Buyers can browse eleven product catalogs in English or Spanish and request a quote from the contact section. Both languages share the same URLs.
 
-## Desarrollo
+## Local development
 
-Requiere Node 22.23.4 o superior y pnpm 10.33.0.
+Use Node.js 22.23.4 or later and pnpm 10.33.0.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-`pnpm build` genera 12 páginas bilingües con URL en inglés, el sitemap y las redirecciones de los enlaces anteriores. `pnpm preview` sirve la compilación local.
+Run `pnpm build` to generate the homepage, catalog pages, sitemap and legacy redirects in `dist/`. Run `pnpm preview` to browse the built site locally.
 
 ## Bluehost
 
-La entrega para hosting es `plural-origin-bluehost.zip`. En el portal de Bluehost, busca el **Document Root** de `pluralorigin.com` en *Websites → Manage Site → Files and Access*. Sube el ZIP con File Manager y extráelo allí. El archivo `index.html` debe quedar directamente en la raíz del dominio. Cada nueva compilación se puede empaquetar comprimiendo el contenido de `dist/`. [Guía de Bluehost](https://www.bluehost.com/blog/document-root-directory-structure-shared-hosting/)
+The default build targets the root of `https://pluralorigin.com/`. To deploy the packaged build, find the domain’s **Document Root** in **Websites → Manage Site → Files and Access**. Upload `plural-origin-bluehost.zip` with File Manager and extract it there. The domain’s document root should contain `index.html` directly. To create a new archive, run `pnpm build` with the default settings and zip the contents of `dist/`. [Bluehost document root guide](https://www.bluehost.com/blog/document-root-directory-structure-shared-hosting/)
 
-## Contenido y marca
+## Content and branding
 
-- `src/data/contact.ts` contiene el correo, WhatsApp, teléfono y dirección. Los campos vacíos ocultan sus enlaces. WhatsApp acepta el número internacional en dígitos.
-- `src/data/catalogs.ts` contiene las once categorías, sus rutas y las ideas de surtido. Cada ficha reúne las marcas de distribución y las marcas de referencia que se pueden cotizar. Los logotipos se definen en `src/data/brands.ts`.
-- `src/data/home.ts` contiene los textos comerciales de la portada en inglés y español. `src/data/copy.ts` contiene las etiquetas compartidas. Las preguntas frecuentes se abren con el teclado.
-- El logotipo vectorial está en `public/marca/plural-origin.svg`. El símbolo independiente y favicon están en `public/marca/simbolo.svg`. El logotipo reproduce el SVG editable de Plural Origin™. El favicon usa sus tres trazos de color. La interfaz combina azul profundo `#10274B`, borgoña `#790D2D`, naranja `#F36B21`, amarillo dorado `#FFB500`, crema `#F8F5EF` y blanco `#FFFFFF`.
-- El sitio utiliza texto, iconos y logotipos. La tarjeta para compartir muestra el logo de Plural Origin. Las tipografías se sirven localmente y sus licencias están en `public/licencias/`.
+- Edit email, WhatsApp, phone and address details in `src/data/contact.ts`. Empty contact fields hide their links. Use international digits for the WhatsApp number.
+- Edit category descriptions, catalog URLs and assortment ideas in `src/data/catalogs.ts`. Each catalog identifies distributed brands or reference brands that buyers can ask about. Logo paths and dimensions live in `src/data/brands.ts`.
+- Edit homepage copy in `src/data/home.ts` and shared labels in `src/data/copy.ts`. The language switcher preserves the current URL. The FAQ supports keyboard navigation and opens one answer at a time.
+- The editable Plural Origin™ logo is in `public/marca/plural-origin.svg`. The favicon uses its three colored strokes and is in `public/marca/simbolo.svg`. The site uses text, icons and brand logos. Link previews show the Plural Origin logo.
+- The palette uses deep blue `#10274B`, burgundy `#790D2D`, orange `#F36B21`, golden yellow `#FFB500`, cream `#F8F5EF` and white `#FFFFFF`. Fonts are served locally. Font licenses and logo credits are in `public/licencias/`.
 
-## Cotizaciones
+## Verification
 
-Los botones para cotizar llevan a la sección de contacto de la portada en el idioma elegido. Desde allí el visitante puede comunicarse por correo, WhatsApp o teléfono.
-
-## Verificación
-
-Chrome debe estar instalado. Playwright usa el canal estable de Chrome. Si falta, puede instalarse con `pnpm exec playwright install chrome`.
+Playwright uses the stable Chrome channel. If Chrome is missing, install it with `pnpm exec playwright install chrome`.
 
 ```sh
 pnpm check
@@ -39,4 +35,4 @@ pnpm test
 pnpm audit:lighthouse
 ```
 
-Las pruebas recorren el sitio compilado en escritorio y móvil, comprueban navegación, idiomas, consola, solicitudes HTTP, enlaces de contacto, teclado y comportamiento sin JavaScript. La auditoría inicia su propio servidor local, usa los perfiles oficiales de Lighthouse y guarda los informes HTML, JSON y el resumen en `reports/lighthouse/`. El comando falla si una categoría puntúa por debajo de 100. Los resultados dependen también del navegador, la carga de la máquina y el hosting.
+The end-to-end tests cover desktop and mobile navigation, both languages, browser errors, HTTP responses, contact links, keyboard access and browsing without JavaScript. The Lighthouse audit runs its own local server and saves HTML reports, JSON reports and `summary.json` in `reports/lighthouse/`. The command fails if any category scores below 100. Scores depend on the browser, machine load and hosting environment.

@@ -30,7 +30,7 @@ const catalogStrips = [
   { example: 'IRIS USA', references: true }
 ];
 
-test('la portada enlaza los once catálogos y permite abrir preguntas con el teclado', async ({ page }) => {
+test('the homepage links to all eleven catalogs and supports keyboard access to FAQs', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Explorar productos' }).click();
   await expect(page).toHaveURL(/\/#products$/);
@@ -47,7 +47,7 @@ test('la portada enlaza los once catálogos y permite abrir preguntas con el tec
   await expect(first).toHaveCSS('border-top-width', '0px');
 });
 
-test('todas las fichas conservan la misma ruta al cambiar el idioma', async ({ page }) => {
+test('switching languages preserves the URL of every catalog', async ({ page }) => {
   for (const [i, path] of catalogPaths.entries()) {
     await page.goto(path);
     await expect(page.locator('h1')).toHaveCount(1);
@@ -63,7 +63,7 @@ test('todas las fichas conservan la misma ruta al cambiar el idioma', async ({ p
   }
 });
 
-test('los enlaces anteriores al formulario redirigen al contacto', async ({ page }) => {
+test('legacy quote form links redirect to the contact section', async ({ page }) => {
   for (const path of ['/cotizar/?catalog=bebe', '/en/quote/']) {
     await page.goto(path);
     await expect(page).toHaveURL(url => url.pathname + url.hash === '/#contact');
@@ -72,7 +72,7 @@ test('los enlaces anteriores al formulario redirigen al contacto', async ({ page
   }
 });
 
-test('la dirección compartida llega a Markets y se conserva al cambiar de idioma', async ({ page }) => {
+test('a shared Markets link keeps its destination when switching languages', async ({ page }) => {
   await page.goto('/en/?ref=partner#mercados');
   const target = (url: URL) => url.pathname + url.search + url.hash === '/?ref=partner#markets';
   await expect(page).toHaveURL(target);
@@ -94,7 +94,7 @@ test('la dirección compartida llega a Markets y se conserva al cambiar de idiom
   await expect(page.locator('#faq h2')).toBeInViewport();
 });
 
-test('el sitemap y los canónicos publican una sola dirección por página', async ({ page, request }) => {
+test('the sitemap and canonical links expose one URL per page', async ({ page, request }) => {
   const paths = ['/', ...catalogPaths];
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap.match(/<loc>/g)).toHaveLength(paths.length);
@@ -113,7 +113,7 @@ test('el sitemap y los canónicos publican una sola dirección por página', asy
   }
 });
 
-test('el menú móvil conserva navegación por teclado y cierra después de usarlo', async ({ page }) => {
+test('the mobile menu supports keyboard navigation and closes after use', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/');
   await page.getByRole('button', { name: 'EN · English' }).click();
@@ -130,9 +130,9 @@ test('el menú móvil conserva navegación por teclado y cierra después de usar
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test.describe('HTML sin JavaScript', () => {
+test.describe('HTML without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('expone las once fichas y permite llegar al contacto', async ({ page }) => {
+  test('visitors can browse all eleven catalogs and reach the contact section', async ({ page }) => {
     await page.goto('/#products');
     await expect(page.locator('.catalog-card')).toHaveCount(11);
     await page.getByRole('link', { name: 'Baby & Nursery' }).click();
@@ -143,11 +143,11 @@ test.describe('HTML sin JavaScript', () => {
   });
 });
 
-test.describe('idioma del navegador en la portada', () => {
+test.describe('browser language on the homepage', () => {
   for (const [locale, expected] of [['en-US', 'en'], ['pt-BR', 'en'], ['es-MX', 'es']] as const) {
     test.describe(locale, () => {
       test.use({ locale });
-      test('abre la misma ruta en ' + expected, async ({ page }) => {
+      test('opens the same URL in ' + expected, async ({ page }) => {
         await page.goto('/?ref=partner#contacto');
         await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === '/?ref=partner#contact');
         await expect(page.locator('html')).toHaveAttribute('lang', expected);
@@ -156,9 +156,9 @@ test.describe('idioma del navegador en la portada', () => {
     });
   }
 
-  test.describe('con el navegador en inglés', () => {
+  test.describe('with an English browser', () => {
     test.use({ locale: 'en-US' });
-    test('recuerda el idioma al navegar de una ficha a la portada', async ({ page }) => {
+    test('the selected language persists from a catalog to the homepage', async ({ page }) => {
       await page.goto(catalogPaths[0]);
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       await page.getByRole('button', { name: 'ES · Español' }).click();
@@ -174,9 +174,9 @@ for (const [locale, region, faq] of [
   ['es-ES', /Estados Unidos.*Latinoamérica/, '¿Exportan a Latinoamérica?'],
   ['en-US', /United States.*Latin America/, 'Do you export to Latin America?']
 ] as const) {
-  test.describe('cobertura comercial ' + locale, () => {
+  test.describe('market coverage in ' + locale, () => {
     test.use({ locale });
-    test('la portada dice que distribuye en EE. UU. y exporta a Latinoamérica', async ({ page }) => {
+    test('the homepage describes domestic distribution and exports to Latin America', async ({ page }) => {
       await page.goto('/');
       await expect(page.locator('#markets .section-heading p')).toHaveText(region);
       await expect(page.locator('#markets article > svg')).toHaveCount(3);
@@ -188,10 +188,10 @@ for (const [locale, region, faq] of [
   });
 }
 
-test.describe('vista previa al compartir', () => {
+test.describe('social sharing previews', () => {
   test.use({ locale: 'es-ES' });
   for (const path of ['/', catalogPaths[3], catalogPaths[2]]) {
-    test('la página ' + path + ' trae título, descripción e imagen JPG para WhatsApp', async ({ page, request }) => {
+    test(path + ' includes a title, description and JPEG image for WhatsApp', async ({ page, request }) => {
       await page.goto(path);
       const meta = (key: string) => page.locator(`meta[property="${key}"], meta[name="${key}"]`).getAttribute('content');
       expect(await meta('og:title')).toBeTruthy();
@@ -213,7 +213,7 @@ for (const [locale, distributed, requested] of [
   ['es-ES', 'Marcas que distribuimos', 'Marcas que puedes cotizar'],
   ['en-US', 'Brands we distribute', 'Brands you can request']
 ] as const) {
-  test.describe('carruseles por categoría ' + locale, () => {
+  test.describe('category carousels in ' + locale, () => {
     test.use({ locale, reducedMotion: 'reduce' });
     const strips = [
       { path: '/', heading: distributed, example: 'KitchenAid' },
@@ -222,7 +222,7 @@ for (const [locale, distributed, requested] of [
       }))
     ];
     for (const { path, heading, example } of strips) {
-      test('la página ' + path + ' muestra los logotipos de sus marcas', async ({ page }) => {
+      test(path + ' displays its brand logos', async ({ page }) => {
         await page.goto(path);
         const strip = page.locator('.brand-strip');
         await expect(strip).toHaveCount(1);
@@ -252,10 +252,10 @@ for (const [locale, distributed, requested] of [
   });
 }
 
-test.describe('marcas en el móvil', () => {
+test.describe('brand logos on mobile', () => {
   test.use({ reducedMotion: 'reduce' });
   for (const width of [320, 360]) {
-    test('las tiras de marcas no desbordan en un teléfono de ' + width + ' px', async ({ page }) => {
+    test('brand strips fit a ' + width + ' px phone screen', async ({ page }) => {
       await page.setViewportSize({ width, height: 720 });
       for (const path of ['/', ...catalogPaths]) {
         await page.goto(path);
@@ -270,7 +270,7 @@ test.describe('marcas en el móvil', () => {
   }
 });
 
-test('las fichas con marcas de distribución las conservan en las ideas de surtido', async ({ page }) => {
+test('assortment ideas include the brands distributed in each catalog', async ({ page }) => {
   for (const index of [0, 1, 3, 4, 5]) {
     const path = catalogPaths[index];
     await page.goto(path);
@@ -285,10 +285,10 @@ test('las fichas con marcas de distribución las conservan en las ideas de surti
   }
 });
 
-test.describe('carrusel de marcas', () => {
+test.describe('brand carousel', () => {
   test.use({ locale: 'es-ES' });
   for (const path of ['/', catalogPaths[0], catalogPaths[2], catalogPaths[3], catalogPaths[6]]) {
-    test('la página ' + path + ' muestra las marcas en una sola fila que se desplaza', async ({ page }) => {
+    test(path + ' displays the logos in a single scrolling row', async ({ page }) => {
       await page.goto(path);
       const marquee = page.locator('.brand-marquee');
       await marquee.scrollIntoViewIfNeeded();
@@ -302,9 +302,9 @@ test.describe('carrusel de marcas', () => {
     });
   }
 
-  test.describe('sin movimiento', () => {
+  test.describe('reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
-    test('muestra cada marca una sola vez y sin animación', async ({ page }) => {
+    test('each brand appears once in a static list', async ({ page }) => {
       await page.goto('/');
       expect(await page.locator('.brand-track').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
       const alts = await page.locator('.brand-marquee img:visible').evaluateAll(imgs => imgs.map(img => img.getAttribute('alt')));
@@ -314,7 +314,7 @@ test.describe('carrusel de marcas', () => {
   });
 });
 
-test('la portada inglesa conserva el contenido comercial, los contactos y el logotipo entregados', async ({ page }) => {
+test('the English homepage includes the supplied copy, contact details and logo', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'EN · English' }).click();
   const text = (await page.locator('main').textContent())!.replace(/\s+/g, ' ');
@@ -340,7 +340,7 @@ test('la portada inglesa conserva el contenido comercial, los contactos y el log
   await expect(page.locator('#contact')).toBeInViewport();
 });
 
-test('los enlaces de catálogos anteriores conservan su destino', async ({ page }) => {
+test('legacy catalog links reach their original destinations', async ({ page }) => {
   for (const [i, path] of catalogPaths.entries()) {
     for (const previous of ['/en' + path, '/catalogos/' + slugs.es[i] + '/']) {
       await page.goto(previous);

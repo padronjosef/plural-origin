@@ -8,8 +8,8 @@ export default defineConfig({
   reporter: 'list',
   use: { baseURL: 'http://127.0.0.1:' + port, channel: 'chrome', locale: 'es-ES', trace: 'retain-on-failure' },
   projects: [
-    { name: 'escritorio', use: { ...devices['Desktop Chrome'] } },
-    { name: 'movil', use: { ...devices['Pixel 7'] } }
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile', use: { ...devices['Pixel 7'] } }
   ],
   webServer: {
     command: 'pnpm exec astro preview --ignore-lock --host 127.0.0.1 --port ' + port,
