@@ -121,19 +121,19 @@ const t = copy[lang];
       <h3>{h.join}</h3>
       {contact.email && (
         <a href={'mailto:' + contact.email}>
-          <img src={sitePath('/contact-icons/gmail.png')} alt="" width="26" height="26" loading="lazy" />
+          <Icon name="gmail" size={26} />
           <strong>{t.email}</strong><span>{contact.email}</span>
         </a>
       )}
       {contact.address && (
         <address><a href={contact.map}>
-          <img src={sitePath('/contact-icons/google-maps.png')} alt="" width="26" height="26" loading="lazy" />
+          <Icon name="googleMaps" size={26} />
           <strong>{t.address}</strong><span>{contact.address}</span>
         </a></address>
       )}
       {contact.whatsapp && (
         <a href={'https://wa.me/' + contact.whatsapp + '?text=' + encodeURIComponent(t.whatsappMessage)}>
-          <img src={sitePath('/contact-icons/whatsapp.svg')} alt="" width="26" height="26" loading="lazy" />
+          <Icon name="whatsapp" size={26} />
           <strong>WhatsApp</strong><span>{contact.whatsapp === contact.phone.replace(/\D/g, '') ? contact.phone : '+' + contact.whatsapp}</span>
         </a>
       )}

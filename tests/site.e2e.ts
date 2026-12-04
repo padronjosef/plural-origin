@@ -333,11 +333,16 @@ test('the English homepage includes the supplied copy, contact details and logo'
   await expect(title.locator('*')).toHaveCount(0);
   await expect(details.getByRole('link')).toHaveCount(4);
   await expect(details.locator('address a')).toHaveAttribute('href', /google\.com\/maps\/.+OKEMOS/);
-  await expect(details.locator('address img')).toHaveAttribute('src', homePath + 'contact-icons/google-maps.png');
-  await expect(details.locator('address svg')).toHaveCount(0);
-  await expect(details.locator('a[href="mailto:support@pluralorigin.com"] img')).toHaveAttribute('src', homePath + 'contact-icons/gmail.png');
-  await expect(details.locator('a[href^="https://wa.me/"] img')).toHaveAttribute('src', homePath + 'contact-icons/whatsapp.svg');
-  await expect(details.locator('a[href^="tel:"] svg')).toBeVisible();
+  await expect(details.getByRole('link', { name: /^Email/ })).toHaveAttribute('href', 'mailto:support@pluralorigin.com');
+  await expect(details.getByRole('link', { name: /^WhatsApp/ })).toHaveAttribute('href', /^https:\/\/wa\.me\/\d+/);
+  await expect(details.getByRole('link', { name: /^Phone/ })).toHaveAttribute('href', /^tel:\+\d+/);
+  for (const link of await details.getByRole('link').all()) {
+    const icon = link.locator('svg');
+    await expect(icon).toBeVisible();
+    await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    await expect(icon).toHaveCSS('stroke', 'rgb(255, 255, 255)');
+    await expect(icon).toHaveCSS('fill', 'none');
+  }
   await page.getByRole('link', { name: 'Request a Product Quote' }).click();
   await expect(page).toHaveURL(url => url.pathname + url.hash === homePath + '#contact');
   await expect(page.locator('#contact')).toBeInViewport();

@@ -171,7 +171,7 @@ summary::-webkit-details-marker { display: none; }
 .contact-intro .hero-actions { margin-top: 1.5rem; }
 .contact-actions h3 { font-size: clamp(1.4rem, 2vw, 1.8rem); margin-bottom: .8rem; }
 .contact-actions a { display: grid; grid-template-columns: 26px minmax(0, 1fr); grid-template-areas: "icon label" "icon value"; column-gap: .85rem; align-items: center; padding-block: .65rem; border-top: 1px solid #78869c; }
-.contact-actions :is(img, svg) { grid-area: icon; justify-self: center; }
+.contact-actions svg { grid-area: icon; justify-self: center; }
 .contact-actions strong { grid-area: label; color: #e2e7ef; font-size: .83rem; font-weight: 510; }
 .contact-actions span { grid-area: value; overflow-wrap: anywhere; }
 .contact-actions address { font-style: normal; }
