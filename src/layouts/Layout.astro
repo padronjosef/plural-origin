@@ -4,6 +4,9 @@ import { catalogUrl, type Lang, type Catalog } from '../data/catalogs';
 import { copy } from '../data/copy';
 import SiteContent from '../components/SiteContent.astro';
 import sans from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+import heroWide from '../assets/hero-warehouse-1600.webp?url';
+import heroNarrow from '../assets/hero-warehouse-900.webp?url';
 import '../styles/site.css';
 
 interface Props { catalog?: Catalog; }
@@ -39,6 +42,21 @@ const canonical = new URL(sitePath(catalog ? catalogUrl(catalog) : '/'), Astro.s
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={sitePath('/brand/symbol.svg?v=3')} type="image/svg+xml" />
     <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin="anonymous" />
+    {!catalog && <link rel="preload" href={heroWide} as="image" type="image/webp" media="(min-width: 761px)" fetchpriority="high" />}
+    {!catalog && <link rel="preload" href={heroNarrow} as="image" type="image/webp" media="(max-width: 760px)" fetchpriority="high" />}
+    <script is:inline>
+      // Decide the language before the first paint so Spanish readers never see the English page flash first.
+      // Mirrors preferredLanguage() below; the page stays hidden only until the swap right after the template.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('lang') || sessionStorage.getItem('entry-lang'); } catch (e) {}
+        var language = saved === 'en' || saved === 'es' ? saved : (navigator.languages || []).map(function (tag) {
+          return tag.split('-')[0].toLowerCase();
+        }).filter(function (code) { return code === 'en' || code === 'es'; })[0] || 'en';
+        if (language !== 'en') document.documentElement.classList.add('lang-pending');
+      })();
+    </script>
   </head>
   <body id="top">
     <div class="site-page" lang="en" data-title={english.title} data-description={english.description}>
@@ -49,6 +67,28 @@ const canonical = new URL(sitePath(catalog ? catalogUrl(catalog) : '/'), Astro.s
         <SiteContent lang="es" {catalog} />
       </div>
     </template>
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        if (!root.classList.contains('lang-pending')) return;
+        try {
+          var translation = document.getElementById('translation');
+          var page = document.querySelector('.site-page');
+          var alternate = translation.content.firstElementChild;
+          page.replaceWith(alternate);
+          translation.content.append(page);
+          root.lang = alternate.lang;
+          document.title = alternate.dataset.title;
+          document.querySelector('meta[property="og:title"]').content = document.title;
+          document.querySelector('meta[property="og:locale"]').content = alternate.lang + '_US';
+          document.querySelectorAll('meta[name="description"], meta[property="og:description"]').forEach(function (meta) {
+            meta.content = alternate.dataset.description;
+          });
+        } finally {
+          root.classList.remove('lang-pending');
+        }
+      })();
+    </script>
     <script>
       const translation = document.querySelector<HTMLTemplateElement>('#translation')!;
       function preferredLanguage() {
@@ -96,6 +136,11 @@ const canonical = new URL(sitePath(catalog ? catalogUrl(catalog) : '/'), Astro.s
         document.getElementById(section)?.scrollIntoView();
       }
 
+      const year = String(new Date().getFullYear());
+      for (const root of [document, translation.content]) {
+        for (const node of root.querySelectorAll('.year')) node.textContent = year;
+      }
+
       setLanguage(preferredLanguage());
       updateOldSection();
       window.addEventListener('hashchange', updateOldSection);
@@ -103,8 +148,28 @@ const canonical = new URL(sitePath(catalog ? catalogUrl(catalog) : '/'), Astro.s
         if (event.persisted) setLanguage(preferredLanguage());
       });
 
+      let privacyOpener: HTMLElement | null = null;
       document.addEventListener('click', event => {
         if (!(event.target instanceof Element)) return;
+        const privacy = document.querySelector<HTMLDialogElement>('dialog#privacy')!;
+        const opener = event.target.closest<HTMLAnchorElement>('a[data-privacy-open]');
+        if (opener) {
+          event.preventDefault();
+          privacyOpener = opener;
+          if (!privacy.open) privacy.showModal();
+          return;
+        }
+        if (event.target.closest('[data-privacy-close]')) {
+          privacy.close();
+          return;
+        }
+        // A click on the backdrop targets the dialog itself and lands outside its box.
+        if (event.target === privacy && event instanceof MouseEvent) {
+          const box = privacy.getBoundingClientRect();
+          const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+          if (!inside) privacy.close();
+          return;
+        }
         const button = event.target.closest<HTMLButtonElement>('button.lang');
         if (button) {
           try { localStorage.setItem('lang', button.lang); } catch {}
@@ -115,6 +180,9 @@ const canonical = new URL(sitePath(catalog ? catalogUrl(catalog) : '/'), Astro.s
         const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu')!;
         if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
       });
+      document.addEventListener('close', event => {
+        if (event.target instanceof HTMLDialogElement && event.target.id === 'privacy') privacyOpener?.focus();
+      }, true);
       document.addEventListener('keydown', event => {
         const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu')!;
         if (event.key === 'Escape' && menu.open) {

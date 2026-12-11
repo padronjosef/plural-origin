@@ -56,8 +56,10 @@ export const homeContent = {
       ['How are international orders shipped?', 'Shipping arrangements, responsibilities, documentation, and costs are confirmed individually according to the destination and agreed commercial terms.']
     ],
     contact: "Let's Grow Together.",
-    contactLead: 'Your next business opportunity starts with a conversation.',
-    contactBody: 'Whether you are looking for a wholesale supplier in the United States or exploring export opportunities for Latin America, we are here to help you find the right sourcing solutions for your business.',
+    hoursLabel: 'Business hours',
+    hours: 'Monday to Friday · 9:00 AM to 6:00 PM',
+    languagesLabel: 'Languages',
+    languages: 'We serve you in English and Spanish',
     join: 'Become a Wholesale Partner'
   },
   es: {
@@ -117,8 +119,10 @@ export const homeContent = {
       ['¿Cómo se envían los pedidos internacionales?', 'Las condiciones de envío, responsabilidades, documentación y costos se confirman para cada pedido según el destino y los términos comerciales acordados.']
     ],
     contact: 'Crezcamos juntos.',
-    contactLead: 'Tu próxima oportunidad de negocio empieza con una conversación.',
-    contactBody: 'Tanto si buscas un proveedor mayorista en Estados Unidos como si exploras oportunidades de exportación a Latinoamérica, te ayudamos a encontrar la opción de abastecimiento adecuada para tu negocio.',
+    hoursLabel: 'Horario de atención',
+    hours: 'Lunes a viernes · 9:00 a 18:00',
+    languagesLabel: 'Idiomas',
+    languages: 'Te atendemos en español e inglés',
     join: 'Quiero ser socio mayorista'
   }
 } as const;

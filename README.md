@@ -1,6 +1,6 @@
 # Plural Origin
 
-Plural Origin’s wholesale website is built with Astro and TypeScript. Buyers can browse eleven product catalogs in English or Spanish and request a quote from the contact section. Both languages share the same URLs. [View the live site](https://padronjosef.github.io/plural-origin/)
+Plural Origin’s wholesale website is built with Astro and TypeScript. Buyers can browse ten product catalogs in English or Spanish and request a quote from the contact section. Both languages share the same URLs. [View the live site](https://padronjosef.github.io/plural-origin/)
 
 ## Local development
 

@@ -18,7 +18,8 @@ export const getStaticPaths = (() => {
 
   const oldCatalogs = [
     ['home-and-tools', 'hogar-y-herramientas', '/#products'],
-    ['fragrance', 'fragancias', '/catalogs/fragrances-and-personal-care/'],
+    ['fragrance', 'fragancias', '/#products'],
+    ['fragrances-and-personal-care', 'fragancias-y-cuidado-personal', '/#products'],
     ['tabletop-play', 'juegos-de-mesa', '/catalogs/toys-games-and-collectibles/'],
     ['collectible-toys', 'juguetes-de-coleccion', '/catalogs/toys-games-and-collectibles/'],
     ...catalogs.map(catalog => [catalog.slug.en, catalog.slug.es, catalogUrl(catalog)])

@@ -12,6 +12,7 @@ const { lang } = Astro.props;
 const h = homeContent[lang];
 const t = copy[lang];
 ---
+<div class="hero-band">
 <section class="wrap hero">
   <div class="hero-copy">
     <h1>{h.hero[0]} <em>{h.hero[1]}</em></h1>
@@ -22,6 +23,7 @@ const t = copy[lang];
     </div>
   </div>
 </section>
+</div>
 
 <section class="markets band" id="markets">
   <div class="wrap">
@@ -51,8 +53,8 @@ const t = copy[lang];
     <div class="catalog-grid">
       {catalogs.map(catalog => (
         <a class="catalog-card" href={sitePath(catalogUrl(catalog))}>
-          <span class="category-icon"><Icon name={catalog.icon} size={26} /></span>
-          <div><h3>{catalog.title[lang]}</h3><p>{catalog.intro[lang]}</p></div>
+          <span class="category-icon"><Icon name={catalog.icon} size={34} /></span>
+          <h3>{catalog.title[lang]}</h3>
           <Icon name="diagonal" size={16} />
         </a>
       ))}
@@ -112,7 +114,11 @@ const t = copy[lang];
 <section class="contact band" id="contact">
   <div class="wrap contact-inner">
     <div class="contact-intro">
-      <h2>{h.contact}</h2><p class="contact-lead">{h.contactLead}</p><p>{h.contactBody}</p>
+      <h2>{h.contact}</h2>
+      <dl class="contact-info">
+        <div><dt><Icon name="clock" size={18} />{h.hoursLabel}</dt><dd>{h.hours}</dd></div>
+        <div><dt><Icon name="languages" size={18} />{h.languagesLabel}</dt><dd>{h.languages}</dd></div>
+      </dl>
       <div class="hero-actions">
         <a class="button light" href="#contact-details">{h.quote}<Icon name="diagonal" size={16} /></a>
       </div>

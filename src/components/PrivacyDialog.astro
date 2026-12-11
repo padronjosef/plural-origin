@@ -1,0 +1,27 @@
+---
+import type { Lang } from '../data/catalogs';
+import { copy } from '../data/copy';
+import { contact } from '../data/contact';
+
+interface Props { lang: Lang; }
+const t = copy[Astro.props.lang].privacy;
+---
+<dialog id="privacy" class="privacy" aria-labelledby="privacy-title">
+  <div class="privacy-head">
+    <h2 id="privacy-title">{t.title}</h2>
+    <button type="button" class="privacy-close" data-privacy-close aria-label={t.close}><span aria-hidden="true">×</span></button>
+  </div>
+  <div class="privacy-body">
+    <p class="privacy-intro">{t.intro}</p>
+    {t.sections.map(([title, body]) => (
+      <section>
+        <h3>{title}</h3>
+        <p>{body}</p>
+      </section>
+    ))}
+    <section>
+      <h3>{t.contactTitle}</h3>
+      <p>{t.contactBody} <a href={'mailto:' + contact.email}>{contact.email}</a>.</p>
+    </section>
+  </div>
+</dialog>

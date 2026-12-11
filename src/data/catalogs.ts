@@ -54,17 +54,6 @@ export const catalogs: Catalog[] = [
     referenceBrands: brandList('Sony', 'Logitech', 'Samsung', 'Belkin', 'TP-Link', 'SanDisk')
   },
   {
-    icon: 'perfume',
-    slug: { es: 'fragancias-y-cuidado-personal', en: 'fragrances-and-personal-care' },
-    title: { es: 'Fragancias y cuidado personal', en: 'Fragrances & Personal Care' },
-    intro: { es: 'Perfumes, colonias, colecciones de fragancias, accesorios de belleza y productos de cuidado personal.', en: 'Perfumes, colognes, fragrance collections, beauty accessories, and personal care products.' },
-    lines: {
-      es: [['Perfumería de diseñador', 'Fragancias de Chanel, Dior y Carolina Herrera.'], ['Fragancias de uso diario', 'Líneas de Calvin Klein, Hugo Boss y Lacoste.'], ['Belleza y cuidado', 'Accesorios de belleza y artículos de cuidado personal.']],
-      en: [['Designer fragrances', 'Fragrances from Chanel, Dior and Carolina Herrera.'], ['Everyday fragrances', 'Lines from Calvin Klein, Hugo Boss and Lacoste.'], ['Beauty & care', 'Beauty accessories and personal care products.']]
-    },
-    brands: brandList('Calvin Klein', 'Carolina Herrera', 'Chanel', 'Dior', 'Hugo Boss', 'Lacoste')
-  },
-  {
     icon: 'stroller',
     slug: { es: 'bebe-y-crianza', en: 'baby-and-nursery' },
     title: { es: 'Bebé y crianza', en: 'Baby & Nursery' },

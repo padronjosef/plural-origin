@@ -17,26 +17,25 @@ const test = base.extend<{ browserErrors: void }>({
 });
 
 const slugs = {
-  es: ['hogar-y-cocina', 'herramientas-y-ferreteria', 'electronica-y-tecnologia', 'fragancias-y-cuidado-personal', 'bebe-y-crianza', 'juguetes-juegos-y-coleccionables', 'articulos-para-mascotas', 'deportes-y-aire-libre', 'cesped-y-jardin', 'electricidad-e-iluminacion', 'almacenamiento-y-organizacion'],
-  en: ['home-and-kitchen', 'tools-and-hardware', 'electronics-and-technology', 'fragrances-and-personal-care', 'baby-and-nursery', 'toys-games-and-collectibles', 'pet-supplies', 'sports-and-outdoors', 'lawn-and-garden', 'electrical-and-lighting', 'storage-and-organization']
+  es: ['hogar-y-cocina', 'herramientas-y-ferreteria', 'electronica-y-tecnologia', 'bebe-y-crianza', 'juguetes-juegos-y-coleccionables', 'articulos-para-mascotas', 'deportes-y-aire-libre', 'cesped-y-jardin', 'electricidad-e-iluminacion', 'almacenamiento-y-organizacion'],
+  en: ['home-and-kitchen', 'tools-and-hardware', 'electronics-and-technology', 'baby-and-nursery', 'toys-games-and-collectibles', 'pet-supplies', 'sports-and-outdoors', 'lawn-and-garden', 'electrical-and-lighting', 'storage-and-organization']
 };
 const homePath = (process.env.SITE_BASE_PATH || '').replace(/\/$/, '') + '/';
 const siteOrigin = process.env.SITE_URL || 'https://pluralorigin.com';
 const catalogPaths = slugs.en.map(slug => homePath + 'catalogs/' + slug + '/');
 const catalogStrips = [
   { example: 'KitchenAid', references: true }, { example: 'Klein Tools', references: true },
-  { example: 'Sony', references: true }, { example: 'Dior', references: false },
-  { example: 'Pampers', references: false }, { example: 'LEGO', references: false },
-  { example: 'KONG', references: true }, { example: 'Coleman', references: true },
-  { example: 'GARDENA', references: true }, { example: 'Leviton', references: true },
-  { example: 'IRIS USA', references: true }
+  { example: 'Sony', references: true }, { example: 'Pampers', references: false },
+  { example: 'LEGO', references: false }, { example: 'KONG', references: true },
+  { example: 'Coleman', references: true }, { example: 'GARDENA', references: true },
+  { example: 'Leviton', references: true }, { example: 'IRIS USA', references: true }
 ];
 
-test('the homepage links to all eleven catalogs and supports keyboard access to FAQs', async ({ page }) => {
+test('the homepage links to all ten catalogs and supports keyboard access to FAQs', async ({ page }) => {
   await page.goto(homePath);
   await page.getByRole('link', { name: 'Explorar productos' }).click();
   await expect(page).toHaveURL(/\/#products$/);
-  await expect(page.locator('.catalog-card')).toHaveCount(11);
+  await expect(page.locator('.catalog-card')).toHaveCount(10);
   for (const [i, path] of catalogPaths.entries()) await expect(page.locator('.catalog-card').nth(i)).toHaveAttribute('href', path);
   const question = page.getByText('¿Puedo combinar distintas categorías de productos?', { exact: true });
   await question.focus();
@@ -148,9 +147,9 @@ test('the mobile menu supports keyboard navigation and closes after use', async 
 
 test.describe('HTML without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('visitors can browse all eleven catalogs and reach the contact section', async ({ page }) => {
+  test('visitors can browse all ten catalogs and reach the contact section', async ({ page }) => {
     await page.goto(homePath + '#products');
-    await expect(page.locator('.catalog-card')).toHaveCount(11);
+    await expect(page.locator('.catalog-card')).toHaveCount(10);
     await page.getByRole('link', { name: 'Baby & Nursery' }).click();
     await expect(page.locator('h1')).toHaveText('Baby & Nursery.');
     await page.getByRole('link', { name: 'Quote this catalog' }).click();
@@ -248,10 +247,10 @@ for (const [locale, distributed, requested] of [
         expect(names).toContain(example);
         expect(new Set(names).size).toBe(names.length);
         if (path === homePath) {
-          expect(names).toHaveLength(10);
+          expect(names).toHaveLength(8);
           expect(names).not.toContain('Sony');
         } else {
-          expect(names.length).toBeGreaterThanOrEqual(path === catalogPaths[5] ? 11 : 6);
+          expect(names.length).toBeGreaterThanOrEqual(path === catalogPaths[4] ? 11 : 6);
         }
         expect(await strip.locator('a').count()).toBe(0);
         for (const logo of await logos.all()) {
@@ -287,7 +286,7 @@ test.describe('brand logos on mobile', () => {
 });
 
 test('assortment ideas include the brands distributed in each catalog', async ({ page }) => {
-  for (const index of [0, 1, 3, 4, 5]) {
+  for (const index of [0, 1, 3, 4]) {
     const path = catalogPaths[index];
     await page.goto(path);
     const order = await page.evaluate(() => {
@@ -303,7 +302,7 @@ test('assortment ideas include the brands distributed in each catalog', async ({
 
 test.describe('brand carousel', () => {
   test.use({ locale: 'es-ES' });
-  for (const path of [homePath, catalogPaths[0], catalogPaths[2], catalogPaths[3], catalogPaths[6]]) {
+  for (const path of [homePath, catalogPaths[0], catalogPaths[2], catalogPaths[3], catalogPaths[5]]) {
     test(path + ' displays the logos in a single scrolling row', async ({ page }) => {
       await page.goto(path);
       const marquee = page.locator('.brand-marquee');
@@ -370,7 +369,11 @@ test('legacy catalog links reach their original destinations', async ({ page }) 
     }
   }
   await page.goto(homePath + 'en/catalogs/collectible-toys/');
-  await expect(page).toHaveURL(url => url.pathname === catalogPaths[5]);
+  await expect(page).toHaveURL(url => url.pathname === catalogPaths[4]);
   await page.goto(homePath + 'en/catalogs/home-and-tools/');
   await expect(page).toHaveURL(url => url.pathname + url.hash === homePath + '#products');
+  for (const retired of ['en/catalogs/fragrance/', 'catalogos/fragancias/', 'en/catalogs/fragrances-and-personal-care/', 'catalogos/fragancias-y-cuidado-personal/']) {
+    await page.goto(homePath + retired);
+    await expect(page).toHaveURL(url => url.pathname + url.hash === homePath + '#products');
+  }
 });
